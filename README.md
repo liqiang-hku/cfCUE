@@ -23,7 +23,7 @@ wgbstools init_genome hg19
 cd ..
 ```
 
-`wgbstools` requires `samtools`, `tabix`, and `bgzip`. Install these tools with Conda before running cfCpGRatio; they are not installed by `pip install .` or `pip install -r requirements.txt`. The `tabix` package is listed explicitly because installing `htslib` alone may not make the `tabix` executable available in every Conda environment. `bgzip` is provided by HTSlib.
+`wgbstools` requires `samtools`, `tabix`, and `bgzip`. Install these tools with Conda before running cfCUE; they are not installed by `pip install .` or `pip install -r requirements.txt`. The `tabix` package is listed explicitly because installing `htslib` alone may not make the `tabix` executable available in every Conda environment. `bgzip` is provided by HTSlib.
 
 Confirm that the executables are available in the active environment:
 
@@ -72,7 +72,7 @@ cfCUE \
   --pat sample.pat.gz \
   --atlas markers/Atlas.U250.l4.hg19.full.tsv \
   --genome hg19 \
-  --output results/sample_cfCpGRatio.tsv \
+  --output results/sample_cfCUE.tsv \
   --threads 4
 ```
 
@@ -83,7 +83,7 @@ cfCUE \
   --pat sample.pat.gz \
   --atlas markers/Atlas.U250.l4.hg19.full.tsv \
   --wgbstools /path/to/wgbstools \
-  --output results/sample_cfCpGRatio.tsv
+  --output results/sample_cfCUE.tsv
 ```
 
 An existing `.lbeta` file may also be analyzed directly:
