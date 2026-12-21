@@ -1,14 +1,14 @@
-# cfCpGRatio
+# cfCUE
 
-cfCpGRatio estimates tissue- and cell-type-associated cfDNA signals from CpG methylation observations in selected marker regions. 
+cfCUE estimates tissue- and cell-type-associated cfDNA signals from CpG methylation observations in selected marker regions. 
 
 ## Installation
 
 Python 3.9 or newer is required. A Conda environment is recommended:
 
 ```bash
-conda create -n cfCpGRatio python=3.11 pip -y
-conda activate cfCpGRatio
+conda create -n cfCUE python=3.11 pip -y
+conda activate cfCUE
 conda install -c conda-forge -c bioconda numpy pandas scipy samtools htslib tabix -y
 ```
 
@@ -44,31 +44,31 @@ If `wgbstools` is already installed on the analysis server, use the existing exe
 Clone this repository and install the command-line program:
 
 ```bash
-git clone https://github.com/liqiang-hku/cfCpGRatio.git
-cd cfCpGRatio
+git clone https://github.com/liqiang-hku/cfCUE.git
+cd cfCUE
 python -m pip install .
-cfCpGRatio --help
+cfCUE --help
 ```
 
 Alternatively, install Python dependencies without installing the command-line entry point:
 
 ```bash
 python -m pip install -r requirements.txt
-python src/cfcpgratio.py --help
+python src/cfcue.py --help
 ```
 
 ## Input
 
 The main input is a bgzip-compressed methylation-pattern file produced with `wgbstools`, ending in `.pat.gz`. The conversion step requires an hg19 genome initialized in `wgbstools` and the corresponding marker atlas.
 
-`wgbstools pat2beta --lbeta` converts the PAT input to CpG-level methylated and total counts. cfCpGRatio reads those counts and calculates the ratio for each cell type. The temporary `.lbeta` file is removed after processing unless `--keep-lbeta` is specified.
+`wgbstools pat2beta --lbeta` converts the PAT input to CpG-level methylated and total counts. cfCUE reads those counts and calculates the ratio for each cell type. The temporary `.lbeta` file is removed after processing unless `--keep-lbeta` is specified.
 
 The marker atlas must contain `chr`, `start`, `end`, `startCpG`, `endCpG`, `target`, `name`, and `direction` as its first eight columns, followed by reference cell-type columns. The `target` column indicates the cell type assigned to each marker region. Marker direction must be `U`. Use the marker coordinates and CpG indices that match the input PAT genome.
 
 ## Usage
 
 ```bash
-cfCpGRatio \
+cfCUE \
   --pat sample.pat.gz \
   --atlas markers/Atlas.U250.l4.hg19.full.tsv \
   --genome hg19 \
@@ -79,7 +79,7 @@ cfCpGRatio \
 If `wgbstools` is not in the shell's `PATH`, provide its executable path:
 
 ```bash
-cfCpGRatio \
+cfCUE \
   --pat sample.pat.gz \
   --atlas markers/Atlas.U250.l4.hg19.full.tsv \
   --wgbstools /path/to/wgbstools \
@@ -89,15 +89,15 @@ cfCpGRatio \
 An existing `.lbeta` file may also be analyzed directly:
 
 ```bash
-cfCpGRatio \
+cfCUE \
   --lbeta sample.lbeta \
   --atlas markers/Atlas.U250.l4.hg19.full.tsv \
-  --output results/sample_cfCpGRatio.tsv
+  --output results/sample_cfCUE.tsv
 ```
 
 ## Output
 
-One tab-separated row is written per reference cell type. The output includes CpG coverage totals, unmethylated and methylated observation counts, `cfCpGRatio_raw`, and `cfCpGRatio_scaled`.
+One tab-separated row is written per reference cell type. The output includes CpG coverage totals, unmethylated and methylated observation counts, `cfCUEo_raw`, and `cfCUE_scaled`.
 
 The raw ratio is `NA` when no CpG observations cover a cell type's marker regions. For scaled composition estimates, a missing raw ratio contributes zero if the normalization denominator is positive. When all ratios are undefined or sum to zero, the scaled estimates remain `NA`.
 
