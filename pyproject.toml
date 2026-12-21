@@ -11,8 +11,8 @@ requires-python = ">=3.9"
 dependencies = ["numpy>=1.23", "pandas>=1.5"]
 
 [project.scripts]
-cfCpGRatio = "cfcpgratio:main"
+cfCUE = "cfcue:main"
 
 [tool.setuptools]
 package-dir = {"" = "src"}
-py-modules = ["cfcpgratio"]
+py-modules = ["cfcue"]
