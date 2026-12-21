@@ -54,7 +54,7 @@ Alternatively, install Python dependencies without installing the command-line e
 
 ```bash
 python -m pip install -r requirements.txt
-python src/cfcue.py --help
+python src/cfcpgratio.py --help
 ```
 
 ## Input
