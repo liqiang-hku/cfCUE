@@ -97,7 +97,7 @@ cfCUE \
 
 ## Output
 
-One tab-separated row is written per reference cell type. The output includes CpG coverage totals, unmethylated and methylated observation counts, `cfCUEo_raw`, and `cfCUE_scaled`.
+One tab-separated row is written per reference cell type. The output includes CpG coverage totals, unmethylated and methylated observation counts, `cfCUE_raw`, and `cfCUE_scaled`.
 
 The raw ratio is `NA` when no CpG observations cover a cell type's marker regions. For scaled composition estimates, a missing raw ratio contributes zero if the normalization denominator is positive. When all ratios are undefined or sum to zero, the scaled estimates remain `NA`.
 
