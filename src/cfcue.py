@@ -53,7 +53,7 @@ def load_marker_indices(atlas_path: Path):
     return cell_types, indices, counts
 
 
-def calculate_cfcpgratio(lbeta_path: Path, cell_types, marker_indices, marker_counts):
+def calculate_cfcue(lbeta_path: Path, cell_types, marker_indices, marker_counts):
     size = lbeta_path.stat().st_size
     if not size or size % 4:
         raise ValueError("Invalid .lbeta file size")
@@ -85,19 +85,20 @@ def calculate_cfcpgratio(lbeta_path: Path, cell_types, marker_indices, marker_co
                 "Total_CpG_observations": total,
                 "Unmethylated_CpG_observations": u,
                 "Methylated_CpG_observations": m,
-                "cfCpGRatio_raw": ratio,
+                "cfCUE_raw": ratio,
             })
     finally:
         del lbeta
 
     result = pd.DataFrame.from_records(records)
-    values = result["cfCpGRatio_raw"].to_numpy(dtype=float)
+    values = result["cfCUE_raw"].to_numpy(dtype=float)
     valid = np.isfinite(values)
     denominator = float(np.sum(values[valid]))
-    result["cfCpGRatio_scaled"] = np.nan
+
+    result["cfCUE_scaled"] = np.nan
     if denominator > 0:
-        result["cfCpGRatio_scaled"] = 0.0
-        result.loc[valid, "cfCpGRatio_scaled"] = values[valid] / denominator
+        result["cfCUE_scaled"] = 0.0
+        result.loc[valid, "cfCUE_scaled"] = values[valid] / denominator
 
     return result
 
@@ -125,7 +126,7 @@ def convert_pat(pat: Path, directory: Path, wgbstools: str, genome: str, threads
 
 
 def parse_args(argv=None):
-    parser = argparse.ArgumentParser(prog="cfCpGRatio")
+    parser = argparse.ArgumentParser(prog="cfCUE")
     inputs = parser.add_mutually_exclusive_group(required=True)
     inputs.add_argument("--pat", type=Path, help="Input .pat.gz file")
     inputs.add_argument("--lbeta", type=Path, help="Existing .lbeta file")
@@ -151,11 +152,11 @@ def run(args):
     args.output.parent.mkdir(parents=True, exist_ok=True)
 
     if args.lbeta is not None:
-        result = calculate_cfcpgratio(args.lbeta, cell_types, marker_indices, marker_counts)
+        result = calculate_cfcue(args.lbeta, cell_types, marker_indices, marker_counts)
     else:
-        with tempfile.TemporaryDirectory(prefix="cfcpgratio-") as scratch:
+        with tempfile.TemporaryDirectory(prefix="cfcue-") as scratch:
             lbeta = convert_pat(args.pat, Path(scratch), args.wgbstools, args.genome, args.threads)
-            result = calculate_cfcpgratio(lbeta, cell_types, marker_indices, marker_counts)
+            result = calculate_cfcue(lbeta, cell_types, marker_indices, marker_counts)
             if args.keep_lbeta:
                 shutil.copy2(lbeta, args.output.parent / f"{args.output.stem}.lbeta")
 
@@ -168,7 +169,7 @@ def main(argv=None):
         args = parse_args(argv)
         result = run(args)
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
-        print(f"cfCpGRatio: {error}", file=sys.stderr)
+        print(f"cfCUE: {error}", file=sys.stderr)
         return 1
 
     print(f"Processed {len(result)} cell types")
